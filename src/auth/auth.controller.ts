@@ -1,4 +1,32 @@
-import { Controller } from '@nestjs/common';
+import { Controller, Post, Body } from '@nestjs/common';
+import { AuthService } from './auth.service';
+import { AuthGuard } from './auth.guard';
+import { UseGuards, Get, Request } from '@nestjs/common';
 
 @Controller('auth')
-export class AuthController {}
+export class AuthController {
+    constructor(private readonly authService: AuthService) {}
+
+    @Post('register')
+    async register(
+        @Body('username') username: string,
+        @Body('email') email: string,
+        @Body('password') password: string,
+    ){
+        return this.authService.register(username, email, password);
+    }
+
+    @Post('login')
+    async login(
+        @Body('email') email: string,
+        @Body('password') password: string,
+    ){
+        return this.authService.login(email, password);
+    }
+
+    @Get('profile')
+@UseGuards(AuthGuard)
+getProfile(@Request() req) {
+  return req.user;
+}
+}
